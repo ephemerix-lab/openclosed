@@ -1,0 +1,77 @@
+server:
+  bind_host: 127.0.0.1
+  bind_port: 8787
+  openclaw_base_url: http://127.0.0.1:3000
+  allow_non_loopback_openclaw: false
+  admin_token: change-me
+enabled_ingress:
+  tools_invoke: true
+  responses: false
+  chat_completions: false
+  hooks: false
+policy:
+  defaults:
+    http:POST:/tools/invoke:
+      require_envelope: false
+      require_confirm_for_tags: [PROC, CONFIG, EVAL, SESSION]
+      allow_auto_for_tags: [NET, FS]
+      allow_wildcard_ingress: false
+      allow_wildcard_targets: false
+      geab:
+        max_attempts: 5
+        window_ttl_ms: 60000
+        cooldown_ttl_ms: 60000
+        require_idempotency_key: false
+        fail_mode: FAIL_CLOSED
+    http:POST:/v1/responses:
+      require_envelope: true
+      require_confirm_for_tags: [PROC, CONFIG, EVAL, SESSION]
+      allow_auto_for_tags: [NET, FS]
+      allow_wildcard_ingress: false
+      allow_wildcard_targets: false
+      geab:
+        max_attempts: 5
+        window_ttl_ms: 60000
+        cooldown_ttl_ms: 60000
+        require_idempotency_key: true
+        fail_mode: FAIL_CLOSED
+    http:POST:/v1/chat/completions:
+      require_envelope: true
+      require_confirm_for_tags: [PROC, CONFIG, EVAL, SESSION]
+      allow_auto_for_tags: [NET, FS]
+      allow_wildcard_ingress: false
+      allow_wildcard_targets: false
+      geab:
+        max_attempts: 5
+        window_ttl_ms: 60000
+        cooldown_ttl_ms: 60000
+        require_idempotency_key: true
+        fail_mode: FAIL_CLOSED
+    http:ANY:hooks.*:
+      require_envelope: true
+      require_confirm_for_tags: [PROC, CONFIG, EVAL, SESSION]
+      allow_auto_for_tags: [NET, FS]
+      allow_wildcard_ingress: true
+      allow_wildcard_targets: false
+      geab:
+        max_attempts: 5
+        window_ttl_ms: 60000
+        cooldown_ttl_ms: 60000
+        require_idempotency_key: false
+        fail_mode: FAIL_CLOSED
+    plugin_http_default:
+      require_envelope: true
+      require_confirm_for_tags: [PROC, CONFIG, EVAL, SESSION]
+      allow_auto_for_tags: [NET, FS]
+      allow_wildcard_ingress: false
+      allow_wildcard_targets: false
+      geab:
+        max_attempts: 5
+        window_ttl_ms: 60000
+        cooldown_ttl_ms: 60000
+        require_idempotency_key: false
+        fail_mode: FAIL_CLOSED
+plugin_route_allowlist: []
+audit:
+  path: ./data/audit.jsonl
+  fail_closed_on_error: true
